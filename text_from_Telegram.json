@@ -1,0 +1,65 @@
+{
+  "name": "text_from_Telegram",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "4998512b-e239-4382-a5a3-c4bb16f0de0c",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "chatId": "8345348932",
+        "text": "pesan baru lagi yang kedua",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "68adc87f-7497-4cb1-ae5d-c0646c5420ba",
+      "name": "Send a text message",
+      "webhookId": "a0eff847-fcc6-47dc-827a-b65f71b09a31",
+      "credentials": {
+        "telegramApi": {
+          "id": "7vsEBwCsgZuX6DsN",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "ccb683f0-ffda-495b-8298-80abd5cbb79d",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "796a9f3def5832875b3c1514249844df7fb58489a524f50e1b366a34e6a7b00b"
+  },
+  "id": "JMGxvT4fniwvQHUM",
+  "tags": []
+}

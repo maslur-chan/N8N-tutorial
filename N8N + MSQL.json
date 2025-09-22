@@ -1,0 +1,182 @@
+{
+  "name": "N8N + MSQL",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Mysql1",
+        "formDescription": "input form user",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "name",
+              "placeholder": "input nama",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "email",
+              "fieldType": "email",
+              "placeholder": "input email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "phone",
+              "fieldType": "number",
+              "placeholder": "input phone",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "140cde55-90ae-4288-a7ab-3f07dd7ad6ef",
+      "name": "On form submission",
+      "webhookId": "af7dac68-1597-46a0-b805-e9f0e5b4d449"
+    },
+    {
+      "parameters": {
+        "table": {
+          "__rl": true,
+          "value": "users",
+          "mode": "list",
+          "cachedResultName": "users"
+        },
+        "dataMode": "defineBelow",
+        "valuesToSend": {
+          "values": [
+            {
+              "column": "name",
+              "value": "={{ $json.name }}"
+            },
+            {
+              "column": "email",
+              "value": "={{ $json.email }}"
+            },
+            {
+              "column": "phone",
+              "value": "={{'0'+ $json.phone }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.5,
+      "position": [
+        208,
+        0
+      ],
+      "id": "83b0f792-9da6-49f1-8fe8-a6c64047e7db",
+      "name": "Insert rows in a table",
+      "credentials": {
+        "mySql": {
+          "id": "JIsIgbGlLk0vKvjO",
+          "name": "MySQL account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "select",
+        "table": {
+          "__rl": true,
+          "value": "users",
+          "mode": "list",
+          "cachedResultName": "users"
+        },
+        "returnAll": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.5,
+      "position": [
+        672,
+        -16
+      ],
+      "id": "e89c8f02-113c-4568-892a-89db30e6a0b0",
+      "name": "Select rows from a table",
+      "credentials": {
+        "mySql": {
+          "id": "JIsIgbGlLk0vKvjO",
+          "name": "MySQL account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "Chatting",
+        "operation": "Send Text",
+        "session": "=session_01k45cq7q3w40t4xezw4vx0v6f",
+        "chatId": "=6281351904447@c.us",
+        "text": "=ada data masuk dari {{ $('On form submission').item.json.name }}",
+        "requestOptions": {}
+      },
+      "type": "@devlikeapro/n8n-nodes-waha.WAHA",
+      "typeVersion": 202502,
+      "position": [
+        400,
+        0
+      ],
+      "id": "be3c0d50-4ad5-41cc-bf43-d11d1afca750",
+      "name": "Send a text message",
+      "credentials": {
+        "wahaApi": {
+          "id": "Yp9c4hn727fPJ9FC",
+          "name": "WAHA account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Insert rows in a table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert rows in a table": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message": {
+      "main": [
+        [
+          {
+            "node": "Select rows from a table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "79c4f756-688d-448f-8f61-a3819e4d588d",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "796a9f3def5832875b3c1514249844df7fb58489a524f50e1b366a34e6a7b00b"
+  },
+  "id": "W8oSt7WP1AHCaRC4",
+  "tags": []
+}

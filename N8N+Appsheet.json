@@ -1,0 +1,59 @@
+{
+  "name": "N8N+Appsheet",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "9fd307e9-bc82-49e6-9fc7-ced50f09e17e",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "b59a62fa-2796-4609-927f-bbc98bbae5b5",
+      "name": "Webhook",
+      "webhookId": "9fd307e9-bc82-49e6-9fc7-ced50f09e17e"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.body.image }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "dcb30b49-7315-46f1-b056-179afeb2dd79",
+      "name": "HTTP Request"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "dde7e465-2589-4ad4-a6cd-15417867aa05",
+  "meta": {
+    "instanceId": "796a9f3def5832875b3c1514249844df7fb58489a524f50e1b366a34e6a7b00b"
+  },
+  "id": "Q0trEzyD8ljwuqwn",
+  "tags": []
+}
