@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kasir - POS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.js"></script>
+</head>
+<body class="bg-gray-100">
+    <div id="app">
+        <nav class="bg-blue-600 p-4 text-white shadow-lg">
+            <div class="container mx-auto flex justify-between">
+                <h1 class="text-2xl font-bold">Aplikasi Kasir</h1>
+                <div>
+                    <a href="/" class="px-4 font-bold border-b-2 border-white">Kasir</a>
+                    <a href="/products" class="px-4 hover:underline">Produk</a>
+                </div>
+            </div>
+        </nav>
+
+        <div class="container mx-auto mt-8 p-4">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Pemilihan Produk -->
+                <div class="lg:col-span-2">
+                    <div class="bg-white p-6 rounded-lg shadow-md">
+                        <h2 class="text-xl font-semibold mb-4">Pilih Produk</h2>
+                        <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                            <div v-for="product in products" :key="product.id"
+                                 class="border p-4 rounded hover:bg-blue-50 cursor-pointer transition"
+                                 @click="addToCart(product)">
+                                <div class="font-bold text-lg">[[ product.name ]]</div>
+                                <div class="text-blue-600 font-semibold">Rp [[ formatPrice(product.price) ]]</div>
+                                <div class="text-sm text-gray-500">Stok: [[ product.stock ]]</div>
+                            </div>
+                        </div>
+                        <div v-if="products.length === 0" class="text-center p-8 text-gray-500">
+                            Belum ada produk. Silakan tambah produk di halaman <a href="/products" class="text-blue-500 underline">Produk</a>.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Keranjang Belanja -->
+                <div class="bg-white p-6 rounded-lg shadow-md h-fit">
+                    <h2 class="text-xl font-semibold mb-4">Keranjang</h2>
+                    <div class="mb-4 max-h-96 overflow-y-auto">
+                        <table class="w-full">
+                            <tbody>
+                                <tr v-for="(item, index) in cart" :key="index" class="border-b">
+                                    <td class="py-2">
+                                        <div class="font-semibold">[[ item.name ]]</div>
+                                        <div class="text-sm text-gray-500">[[ item.quantity ]] x Rp [[ formatPrice(item.price) ]]</div>
+                                    </td>
+                                    <td class="text-right py-2">
+                                        <button @click="removeFromCart(index)" class="text-red-500 hover:text-red-700">×</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div v-if="cart.length === 0" class="text-center py-4 text-gray-500">
+                            Keranjang kosong
+                        </div>
+                    </div>
+
+                    <div class="border-t pt-4">
+                        <div class="flex justify-between text-xl font-bold mb-4">
+                            <span>Total</span>
+                            <span>Rp [[ formatPrice(cartTotal) ]]</span>
+                        </div>
+                        <button @click="checkout" :disabled="cart.length === 0"
+                                class="w-full bg-blue-600 text-white p-3 rounded-lg font-bold hover:bg-blue-700 disabled:bg-gray-400 transition">
+                            BAYAR
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        new Vue({
+            el: '#app',
+            delimiters: ['[[', ']]'],
+            data: {
+                products: [],
+                cart: []
+            },
+            computed: {
+                cartTotal() {
+                    return this.cart.reduce((total, item) => total + (item.price * item.quantity), 0);
+                }
+            },
+            mounted() {
+                this.fetchProducts();
+            },
+            methods: {
+                fetchProducts() {
+                    fetch('/api/products')
+                        .then(response => response.json())
+                        .then(data => {
+                            this.products = data;
+                        });
+                },
+                addToCart(product) {
+                    if (product.stock <= 0) {
+                        alert('Stok habis!');
+                        return;
+                    }
+                    const itemInCart = this.cart.find(item => item.id === product.id);
+                    if (itemInCart) {
+                        if (itemInCart.quantity < product.stock) {
+                            itemInCart.quantity++;
+                        } else {
+                            alert('Stok tidak mencukupi!');
+                        }
+                    } else {
+                        this.cart.push({
+                            id: product.id,
+                            name: product.name,
+                            price: product.price,
+                            quantity: 1
+                        });
+                    }
+                },
+                removeFromCart(index) {
+                    this.cart.splice(index, 1);
+                },
+                formatPrice(price) {
+                    return new Intl.NumberFormat('id-ID').format(price);
+                },
+                checkout() {
+                    if (this.cart.length === 0) return;
+
+                    fetch('/checkout', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            items: this.cart,
+                            total: this.cartTotal
+                        })
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            alert('Transaksi berhasil!');
+                            this.cart = [];
+                            this.fetchProducts();
+                        } else {
+                            alert('Transaksi gagal: ' + data.message);
+                        }
+                    });
+                }
+            }
+        });
+    </script>
+</body>
+</html>
